@@ -109,11 +109,9 @@ cd client && npm test    # 9 tests (Vitest + Testing Library)
 
 ![Tests passing](docs/screenshots/test-passing.png)
 
-<!-- After your first green CI run, add a screenshot as docs/screenshots/ci-green.png and uncomment:
 **GitHub Actions CI green**
 
 ![CI green](docs/screenshots/ci-green.png)
--->
 
 ## Testing
 
@@ -145,7 +143,7 @@ Code0 was most valuable for fast cross-file navigation, spotting subtle input ed
 | 2 | Controller security and edge-case review | Flagged 7 issues, including partial `parseInt` pagination and untyped PATCH fields | Tested bodyless POST and `?page=2junk` with `curl.exe`; disproved the Express 4 500 claim | Fixed strict pagination and PATCH type checks; rejected 5 false or out-of-scope items ([screenshot](docs/screenshots/code0-2.png)) |
 | 3 | End-to-end Overdue filter | Built the `$and` Mongo filter, 400 validation, UI selector and initial tests | Audited filter composition, checked `overdue=true` in the DevTools Network tab, fixed the Jest `beforeAll` timeout | Feature shipped; 30/30 tests and Vite build passing ([screenshot](docs/screenshots/code0-3.png)) |
 | 4 | Edge-case integration tests | Added 6 Supertest tests without duplicating existing overdue coverage | Inspected assertions and the timeout hook; ran the full backend suite | 27 backend and 9 frontend tests passing ([screenshot](docs/screenshots/code0-4.png)) |
-| 5 | Production, Docker and CI audit | Surfaced missing trust proxy, DB and fetch timeouts, and CI hardening gaps | Checked `.gitignore` for `.env`, re-ran all 36 tests and the Vite build; rejected the TLS-in-Compose and Vite proxy findings | Hardened `app.js`, `server.js`, `api.js` and `ci.yml` ([screenshot](docs/screenshots/code0-5.png)) |
+| 5 | Production, Docker and CI audit | Surfaced missing trust proxy, DB and fetch timeouts, and CI hardening gaps | Checked `.gitignore` for `.env`, re-ran all 36 tests and the Vite build; rejected the TLS-in-Compose and Vite proxy findings | Hardened `app.js`, `server.js`, `api.js`, `docker-compose.yml`, `nginx.conf` and `ci.yml`; CI + Docker smoke test passing ([screenshot](docs/screenshots/code0-5.png)) |
 
 ### Task 1: Architecture overview and `POST /api/incidents/:id/status` trace
 
@@ -189,7 +187,7 @@ Code0 was most valuable for fast cross-file navigation, spotting subtle input ed
 - **What Code0 produced:** Prioritised findings (P0–P2) covering the Atlas credentials in `.env`, missing trust proxy for rate limiting behind proxies, missing MongoDB and client fetch timeouts, unbounded graceful shutdown, missing CI permissions / timeouts / concurrency and Mongo service healthcheck, Docker Compose lacking TLS, hardcoded `localhost:5000` in `vite.config.js`, and no CD step in CI.
 - **What I verified myself:** Audited `.gitignore` (confirmed `server/.env` is ignored and never staged in Git) and inspected `ci.yml`, `server.js`, `app.js` and `client/src/api.js` before applying fixes. Re-ran the full backend (27/27) and frontend (9/9) test suites plus the Vite production build. Rotated the Atlas database password and verified server/.env via git check-ignore and git ls-files.
 - **What I changed or rejected:** Implemented `app.set('trust proxy', 1)` in `app.js`, `serverSelectionTimeoutMS: 5000` plus a 10s shutdown exit guard in `server.js`, a 10s `AbortController` request timeout in `client/src/api.js`, and least-privilege permissions, concurrency, job `timeout-minutes` and a Mongo service healthcheck in `.github/workflows/ci.yml`. Rejected adding TLS to the local `docker-compose.yml` (it belongs at the cloud reverse proxy), rejected removing `localhost:5000` from `vite.config.js` (false positive: `server.proxy` is dev-only and excluded from production builds), and rejected adding CD credentials to CI (Render/Vercel auto-deploy from Git). Added an API healthcheck, service_healthy dependency, explicit CORS_ORIGIN, and pinned mongo:7.0 in docker-compose.yml; added proxy forwarding and static security headers in client/nginx.conf; and upgraded the CI docker job to a live /api/health smoke test.
-- **Outcome:** All 36 tests pass and the production client bundle builds cleanly with hardened timeout, proxy and CI configurations.
+- **Outcome:** All 36 tests pass, the production client bundle builds cleanly, and GitHub Actions CI passed end to end (commit `aae4848`), including the live Docker Compose `/api/health` smoke test.
 - **Evidence:** [docs/screenshots/code0-5.png](docs/screenshots/code0-5.png)
 
 ## Known limitations
