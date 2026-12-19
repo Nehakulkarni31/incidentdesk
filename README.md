@@ -4,6 +4,8 @@ Incident tracker for small DevOps/SRE teams. Log service incidents, move them th
 
 **Live demo:** https://incidentdesk-omega.vercel.app
 
+*(Note: The backend runs on Render's free tier, so the first load may take upto one minute to wake up.)*
+
 ## The problem
 
 Small teams usually track outages in chat threads. History is lost, nobody knows which incidents are breaching their response target, and there is no data to improve on. IncidentDesk gives them one place to log incidents, a timeline for each, and the numbers that matter.
@@ -86,6 +88,18 @@ cd client && npm install && npm run dev    # http://localhost:5173
 ```bash
 cd server && npm test    # 27 tests (in-memory Mongo, or MONGO_URI if set)
 cd client && npm test    # 9 tests (Vitest + Testing Library)
+
+## Deployment
+
+| Part | Host |
+|---|---|
+| Client (React/Vite) | Vercel, auto-deploys from `main` |
+| API (Express) | Render, auto-deploys from `main` |
+| Database | MongoDB Atlas |
+
+Environment variables:
+- **API (Render):** `MONGO_URI` (Atlas connection string), `CORS_ORIGIN` (the Vercel URL)
+- **Client (Vercel):** `VITE_API_URL` (the Render API URL)
 ```
 
 ## Screenshots
