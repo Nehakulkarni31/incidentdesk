@@ -2,8 +2,7 @@
 
 Incident tracker for small DevOps/SRE teams. Log service incidents, move them through a controlled workflow, keep a timeline of everything that happened, and watch SLA compliance and response-time metrics (MTTA / MTTR) at a glance.
 
-**Live demo:** <ADD LIVE URL AFTER DEPLOY>
-**Demo video:** <ADD VIDEO LINK>
+**Live demo:** https://incidentdesk-omega.vercel.app
 
 ## The problem
 
